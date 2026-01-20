@@ -1,94 +1,157 @@
+## 🧠 TL;DR: Full Tech Stack
+
+This is the current tech stack we are working with. This will always be **subject to change** as we iterate on our tech stack **depending on the needs** of the projects.
+
+- **Frontend**
+  - **Next.js** (App Router)
+  - **React** (UI Library)
+  - **TypeScript** (Language)
+  - **Tailwind CSS** (Styling)
+  - **Shadcn UI** (Component system)
+  - **next-intl** (Internationalization)
+- **Backend**
+  - **Replit AI** (Quick and Simple Builds)
+- **Tooling**
+  - **ESLint + Prettier** (Linting & formatting)
+  - **npm** (Package management)
+- **Dev Experience**
+  - **Monorepo-style structure**
+  - **Modular architecture**
+  - **Utility-first styling**
+- **Typical Deployment** (Recommended)
+  - **Vercel**
+  - **Serverless / Edge functions**
+  - **Environment variables via .env**
+
 ---
-title: 'Development'
-description: 'Preview changes locally to update your docs'
+
+### 🧠 Core Application Stack
+#### 📌 Framework & Language
+
+- **Framework: Next.js** (App Router) — the full-stack React framework used for routing, SSR/SSG, layouts, and page rendering.
+- **Language: TypeScript** — statically typed superset of JavaScript for safety and developer experience.
+
+**Why this matters:**
+Next.js + TypeScript enables a modern full-stack architecture where your frontend UI and backend logic (API routes/server actions) can live together in one place.
+
 ---
 
-<Info>
-  **Prerequisites**:
-  - Node.js version 19 or higher
-  - A docs repository with a `docs.json` file
-</Info>
+### 🧠 UI & Styling
 
-Follow these steps to install and run Mintlify on your operating system.
+- Styling: Tailwind CSS — utility-first CSS framework for design flexibility and rapid UI development.
+- Component Library: Shadcn UI (Radix Primitives based, unstyled UI components) — used for building consistent reusable UI building blocks.
 
-<Steps>
-<Step title="Install the Mintlify CLI">
+**Benefits**
+- Utility classes keep CSS minimal.
+- Shadcn/UI provides accessible patterns without forcing visual styles.
 
-```bash
-npm i -g mint
-```
-</Step>
+---
 
-<Step title="Preview locally">
+### 🌍 Internationalization (i18n)
 
-Navigate to your docs directory where your `docs.json` file is located, and run the following command:
+- Library: next-intl — internationalization routing & message loader supporting multiple locales.
+- Translation Files: JSON per locale (`en.json`, `my.json`, `th.json`).
 
-```bash
-mint dev
-```
+**Role:**
+Supports multi-language content and locale redirects at middleware level (locale detection).
 
-A local preview of your documentation will be available at `http://localhost:3000`.
+---
 
-</Step>
-</Steps>
+### 🛠 Linting & Formatting
 
-## Custom ports
+- **ESLint** — static analysis and linting for code consistency.
+- **Prettier** — automated code formatting tool for consistent style.
 
-By default, Mintlify uses port 3000. You can customize the port Mintlify runs on by using the `--port` flag. For example, to run Mintlify on port 3333, use this command:
+These tools enforce patterns on commits and help maintain readability across developers.
 
-```bash
-mint dev --port 3333
-```
+---
 
-If you attempt to run Mintlify on a port that's already in use, it will use the next available port:
+### 🧰 Utilities & Helpers
 
-```md
-Port 3000 is already in use. Trying 3001 instead.
-```
+- **Utilities Folder** (`lib/`) — common helper functions like class name merging (`cn`), formatting, or pure logic.
 
-## Mintlify versions
+This folder contains pure JavaScript/TypeScript utilities with no side-effects, making them reusable anywhere in the app.
 
-Please note that each CLI release is associated with a specific version of Mintlify. If your local preview does not align with the production version, please update the CLI:
+### 🧭 High-Level Folder Visualization
 
 ```bash
-npm mint update
+app/
+└─ Routing & Pages
+   ├─ components/   → UI building blocks
+   ├─ hooks/        → Shared logic & side effects
+   ├─ lib/          → Pure utilities & helpers
+   ├─ constants/    → Static application data
+   ├─ styles/       → Design system & global styles
+   ├─ i18n/         → Localization configuration
+   ├─ messages/     → Translation files
+   └─ public/       → Static assets
 ```
 
-## Validating links
+Here are the naming conventions we have decided to use:
+- **snake_case** is for folders and image/asset names
+- **camelCase** is for hooks and utilities
+- **PascalCase** is for component files
+- **kebab-case** is for path names
 
-The CLI can assist with validating links in your documentation. To identify any broken links, use the following command:
+### 🧪 Build & Runtime
+
+- **Runtime**: Node.js (via Next.js build system)
+- **Bundler**: Next.js built-in (likely Turbopack / Webpack depending on config)
+- **Package Manager**: npm (lockfile present)
+
+These systems manage compilation, development hot-reload, and production builds.
+
+---
+
+### ⚙️ Runtime & Deployment
+
+While the repo doesn’t mandate a specific deployment platform, typical usage for this stack is:
+
+- **Hosting**: Vercel (Next.js native deployment)
+- **Runtime**: Node.js serverless or edge functions
+- **Environment**: .env variables configure runtime behaviors
+
+These choices maximize performance and scale easily with minimal configuration.
+
+---
+
+## 🧠 Everything Git Related
+#### 📌 Feature Branches
+We use **feature branches**. In order to maintain a clean history and codebase, please adhere to the following rules.
+- **main** branch is to be untouched, only the lead developer or authorized team members can merge into it.
+- **staging** branch is to be used for testing and staging environments, only authorized team members can merge into it.
+- In order to properly branch out, follow these guidelines:
+  - Branch from `main`
+  - Prefix: `section/section-name`, `page/page-name`, `components/component-name`
+- `hotfix` is where we fix critical issues that require immediate attention.
+- If you prefer to **fork** the repository, please create a pull request from your forked repository. Otherwise, we will be sending a **collaboration** invite.
+
+---
+
+#### 📌 Commit Message Guidelines
+Below is where you can find the commit message guidelines.
 
 ```bash
-mint broken-links
+type(scope): description
 ```
 
-## Deployment
-
-If the deployment is successful, you should see the following:
-
-<Frame>
-  <img src="/images/checks-passed.png" alt="Screenshot of a deployment confirmation message that says All checks have passed." style={{ borderRadius: '0.5rem' }} />
-</Frame>
-
-## Code formatting
-
-We suggest using extensions on your IDE to recognize and format MDX. If you're a VSCode user, consider the [MDX VSCode extension](https://marketplace.visualstudio.com/items?itemName=unifiedjs.vscode-mdx) for syntax highlighting, and [Prettier](https://marketplace.visualstudio.com/items?itemName=esbenp.prettier-vscode) for code formatting.
-
-## Troubleshooting
-
-<AccordionGroup>
-  <Accordion title='Error: Could not load the "sharp" module using the darwin-arm64 runtime'>
-
-    This may be due to an outdated version of node. Try the following:
-    1. Remove the currently-installed version of the CLI: `npm remove -g mint`
-    2. Upgrade to Node v19 or higher.
-    3. Reinstall the CLI: `npm i -g mint`
-  </Accordion>
-
-  <Accordion title="Issue: Encountering an unknown error">
-  
-    Solution: Go to the root of your device and delete the `~/.mintlify` folder. Then run `mint dev` again.
-  </Accordion>
-</AccordionGroup>
-
-Curious about what changed in the latest CLI version? Check out the [CLI changelog](https://www.npmjs.com/package/mintlify?activeTab=versions).
+| Type | Meaning | Example |
+| :--- | :--- | :--- |
+| **feat** | A new feature | `feat(ui): add dark mode toggle` |
+| **fix** | A bug fix | `fix(auth): resolve login redirect loop` |
+| **chore** | Maintenance/Config | `chore(deps): upgrade next-intl` |
+| **style** | UI/CSS changes (no logic) | `style(home): adjust hero padding` |
+| **refactor** | Code change (no feature/fix) | `refactor(utils): simplify date format` |
+| **test** | Adding or fixing tests | `test(auth): add unit tests for login` |
+| **perf** | Performance improvements | `perf(image): optimize logo loading` |
+| **build** | Build system/dependency updates | `build(npm): update lockfile` |
+| **revert** | Reverting a previous commit | `revert: restore previous navbar layout` |
+| **docs** | Documentation only | `docs: update readme rules` |
+| **ci** | CI/CD changes | `ci: update vercel build settings` |
+| **types** | TypeScript-only changes | `types(auth): tighten user session types` |
+| **i18n** | Translation / localization changes | `i18n(home): add Thai hero translations` |
+| **ui** | Component-level UI changes | `ui(form): add reusable form field wrapper` |
+| **security** | Security-related changes | `security(auth): prevent session fixation` |
+| **config** | Project configuration changes | `config(tailwind): extend color palette` |
+| **deps** | Dependency updates | `deps(next): upgrade to 15.1.0` |
+| **dx** | Developer experience improvements | `dx(dev): add lint-staged hooks` |
