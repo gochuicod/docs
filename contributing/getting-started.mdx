@@ -1,0 +1,71 @@
+---
+title: 'Getting Started'
+description: 'How to set up your development environment and start contributing'
+icon: 'handshake'
+---
+
+## Prerequisites
+
+- Node.js 20+
+- npm
+- A Supabase project (for auth/database features)
+- A Resend account (for email features)
+
+## Setup
+
+```bash
+# 1. Clone the repository
+git clone <repo-url>
+cd base_system
+
+# 2. Install dependencies
+npm install
+
+# 3. Configure environment variables
+cp .env.example .env.local
+# Edit .env.local — see Environment Variables docs
+
+# 4. Start the development server
+npm run dev
+```
+
+## Available Scripts
+
+| Command | Description |
+|---|---|
+| `npm run dev` | Start dev server with hot reload |
+| `npm run build` | Production build with type checking |
+| `npm run lint` | Lint with ESLint |
+| `npm run format` | Format all files with Prettier |
+| `npm run type-check` | TypeScript type check |
+| `npm run test` | Run unit/integration tests |
+| `npm run test:watch` | Watch mode |
+| `npm run test:coverage` | Tests with coverage report (target: 80%+) |
+| `npm run test:e2e` | Run Playwright E2E tests |
+| `npm run db:types` | Generate Supabase TypeScript types |
+| `npm run analyze` | Build with bundle analyzer |
+
+## Code Style
+
+- **Formatter:** Prettier (runs automatically on staged files via lint-staged)
+- **Linter:** ESLint with `eslint-config-next`
+- **Pre-commit hook:** Prettier + ESLint run on `*.ts`, `*.tsx`, `*.js`, `*.mjs`, `*.cjs`, `*.json`, `*.css`, `*.md`
+
+See [Conventions](/architecture/conventions) for full naming and coding rules.
+
+## Development Workflow
+
+<Steps>
+  <Step title="Create a feature branch">
+    Branch from `main` using the naming convention: `section/section-name`, `page/page-name`, or `components/component-name`.
+  </Step>
+  <Step title="Write tests first (TDD)">
+    Write a failing test, implement to pass, then refactor. Target 80%+ coverage.
+  </Step>
+  <Step title="Follow conventions">
+    Use the naming, import order, and component rules from the [Conventions](/architecture/conventions) page.
+  </Step>
+  <Step title="Submit a PR">
+    Follow the [PR Checklist](/contributing/pr-checklist) before requesting review.
+  </Step>
+</Steps>

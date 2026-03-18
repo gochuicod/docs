@@ -1,157 +1,112 @@
-## 🧠 TL;DR: Full Tech Stack
-
-This is the current tech stack we are working with. This will always be **subject to change** as we iterate on our tech stack **depending on the needs** of the projects.
-
-- **Frontend**
-  - **Next.js** (App Router)
-  - **React** (UI Library)
-  - **TypeScript** (Language)
-  - **Tailwind CSS** (Styling)
-  - **Shadcn UI** (Component system)
-  - **next-intl** (Internationalization)
-- **Backend**
-  - **Replit AI** (Quick and Simple Builds)
-- **Tooling**
-  - **ESLint + Prettier** (Linting & formatting)
-  - **npm** (Package management)
-- **Dev Experience**
-  - **Monorepo-style structure**
-  - **Modular architecture**
-  - **Utility-first styling**
-- **Typical Deployment** (Recommended)
-  - **Vercel**
-  - **Serverless / Edge functions**
-  - **Environment variables via .env**
-
+---
+title: 'Tech Stack'
+description: 'The full technology stack powering the base system'
+icon: 'layer-group'
 ---
 
-### 🧠 Core Application Stack
-#### 📌 Framework & Language
+This is the current tech stack. It is **subject to change** as we iterate depending on the needs of each project.
 
-- **Framework: Next.js** (App Router) — the full-stack React framework used for routing, SSR/SSG, layouts, and page rendering.
-- **Language: TypeScript** — statically typed superset of JavaScript for safety and developer experience.
+## Stack Overview
 
-**Why this matters:**
-Next.js + TypeScript enables a modern full-stack architecture where your frontend UI and backend logic (API routes/server actions) can live together in one place.
+<CardGroup cols={3}>
+  <Card title="Frontend" icon="display">
+    Next.js, React, TypeScript, Tailwind CSS, shadcn/ui, next-intl
+  </Card>
+  <Card title="Backend" icon="server">
+    Next.js API Routes, Supabase, Resend, Zod
+  </Card>
+  <Card title="Tooling" icon="wrench">
+    ESLint, Prettier, Husky, Vitest, Playwright
+  </Card>
+</CardGroup>
 
----
+## Framework and Language
 
-### 🧠 UI & Styling
+| Technology | Role |
+|---|---|
+| **Next.js** (App Router) | Full-stack React framework for routing, SSR/SSG, layouts, and API routes |
+| **TypeScript** | Statically typed superset of JavaScript for safety and DX |
+| **React 19** | UI library for building component-based interfaces |
 
-- Styling: Tailwind CSS — utility-first CSS framework for design flexibility and rapid UI development.
-- Component Library: Shadcn UI (Radix Primitives based, unstyled UI components) — used for building consistent reusable UI building blocks.
+Next.js + TypeScript enables a full-stack architecture where frontend UI and backend logic (API routes / Server Actions) live together.
 
-**Benefits**
-- Utility classes keep CSS minimal.
-- Shadcn/UI provides accessible patterns without forcing visual styles.
+## UI and Styling
 
----
+| Technology | Role |
+|---|---|
+| **Tailwind CSS** | Utility-first CSS framework for rapid UI development |
+| **shadcn/ui** | Radix-based, unstyled UI components for accessible building blocks |
+| **class-variance-authority** | Type-safe component variant management |
+| **tailwind-merge** | Intelligent class merging via `cn()` utility |
+| **Lucide React** | Icon library |
 
-### 🌍 Internationalization (i18n)
+## Data and Services
 
-- Library: next-intl — internationalization routing & message loader supporting multiple locales.
-- Translation Files: JSON per locale (`en.json`, `my.json`, `th.json`).
+| Technology | Role |
+|---|---|
+| **Supabase** | PostgreSQL database, authentication, and Row Level Security |
+| **Resend** | Transactional email delivery |
+| **React Email** | React-based email template rendering |
+| **Zod** | Runtime schema validation for API inputs and env vars |
+| **React Hook Form** | Form state management with Zod resolver |
 
-**Role:**
-Supports multi-language content and locale redirects at middleware level (locale detection).
+## Internationalization
 
----
+| Technology | Role |
+|---|---|
+| **next-intl** | Locale routing, message loading, and navigation wrappers |
+| Translation files | JSON per locale (`en.json`, `jp.json`) in `messages/` |
 
-### 🛠 Linting & Formatting
+## Testing
 
-- **ESLint** — static analysis and linting for code consistency.
-- **Prettier** — automated code formatting tool for consistent style.
+| Technology | Role |
+|---|---|
+| **Vitest** | Unit and integration test runner |
+| **Testing Library** | Component testing with user-centric queries |
+| **MSW** | API mocking at the network level |
+| **Playwright** | End-to-end browser testing |
 
-These tools enforce patterns on commits and help maintain readability across developers.
+## Build and DevOps
 
----
+| Technology | Role |
+|---|---|
+| **Vercel** | Recommended hosting platform with auto-deploy |
+| **Vercel Analytics** | Page view and Web Vitals tracking |
+| **Speed Insights** | Performance monitoring |
+| **Husky** | Git hooks for pre-commit linting/formatting |
+| **lint-staged** | Run linters on staged files only |
+| **Bundle Analyzer** | Visualize bundle size with `npm run analyze` |
 
-### 🧰 Utilities & Helpers
+## Folder Visualization
 
-- **Utilities Folder** (`lib/`) — common helper functions like class name merging (`cn`), formatting, or pure logic.
-
-This folder contains pure JavaScript/TypeScript utilities with no side-effects, making them reusable anywhere in the app.
-
-### 🧭 High-Level Folder Visualization
-
-```bash
-app/
-└─ Routing & Pages
-   ├─ components/   → UI building blocks
-   ├─ hooks/        → Shared logic & side effects
-   ├─ lib/          → Pure utilities & helpers
-   ├─ constants/    → Static application data
-   ├─ styles/       → Design system & global styles
-   ├─ i18n/         → Localization configuration
-   ├─ messages/     → Translation files
-   └─ public/       → Static assets
+```
+src/
+├── app/            → Routing and pages (App Router)
+├── components/     → UI building blocks (ui, layout, common)
+├── features/       → Feature-based modules
+├── hooks/          → Shared custom hooks
+├── lib/            → Core utilities and services
+├── config/         → Centralized configuration
+├── types/          → TypeScript type definitions
+├── i18n/           → Internationalization config
+├── test/           → Test setup, mocks, E2E specs
+messages/           → Translation JSON files
+public/             → Static assets
 ```
 
-Here are the naming conventions we have decided to use:
-- **snake_case** is for folders and image/asset names
-- **camelCase** is for hooks and utilities
-- **PascalCase** is for component files
-- **kebab-case** is for path names
+## Key Dependencies
 
-### 🧪 Build & Runtime
-
-- **Runtime**: Node.js (via Next.js build system)
-- **Bundler**: Next.js built-in (likely Turbopack / Webpack depending on config)
-- **Package Manager**: npm (lockfile present)
-
-These systems manage compilation, development hot-reload, and production builds.
-
----
-
-### ⚙️ Runtime & Deployment
-
-While the repo doesn’t mandate a specific deployment platform, typical usage for this stack is:
-
-- **Hosting**: Vercel (Next.js native deployment)
-- **Runtime**: Node.js serverless or edge functions
-- **Environment**: .env variables configure runtime behaviors
-
-These choices maximize performance and scale easily with minimal configuration.
-
----
-
-## 🧠 Everything Git Related
-#### 📌 Feature Branches
-We use **feature branches**. In order to maintain a clean history and codebase, please adhere to the following rules.
-- **main** branch is to be untouched, only the lead developer or authorized team members can merge into it.
-- **staging** branch is to be used for testing and staging environments, only authorized team members can merge into it.
-- In order to properly branch out, follow these guidelines:
-  - Branch from `main`
-  - Prefix: `section/section-name`, `page/page-name`, `components/component-name`
-- `hotfix` is where we fix critical issues that require immediate attention.
-- If you prefer to **fork** the repository, please create a pull request from your forked repository. Otherwise, we will be sending a **collaboration** invite.
-
----
-
-#### 📌 Commit Message Guidelines
-Below is where you can find the commit message guidelines.
-
-```bash
-type(scope): description
+```json
+{
+  "next": "16.1.1",
+  "react": "19.2.3",
+  "typescript": "^5",
+  "tailwindcss": "^3.4",
+  "zod": "^4.3",
+  "@supabase/ssr": "^0.9",
+  "resend": "^6.7",
+  "next-intl": "^4.7",
+  "vitest": "^4.1",
+  "@playwright/test": "^1.58"
+}
 ```
-
-| Type | Meaning | Example |
-| :--- | :--- | :--- |
-| **feat** | A new feature | `feat(ui): add dark mode toggle` |
-| **fix** | A bug fix | `fix(auth): resolve login redirect loop` |
-| **chore** | Maintenance/Config | `chore(deps): upgrade next-intl` |
-| **style** | UI/CSS changes (no logic) | `style(home): adjust hero padding` |
-| **refactor** | Code change (no feature/fix) | `refactor(utils): simplify date format` |
-| **test** | Adding or fixing tests | `test(auth): add unit tests for login` |
-| **perf** | Performance improvements | `perf(image): optimize logo loading` |
-| **build** | Build system/dependency updates | `build(npm): update lockfile` |
-| **revert** | Reverting a previous commit | `revert: restore previous navbar layout` |
-| **docs** | Documentation only | `docs: update readme rules` |
-| **ci** | CI/CD changes | `ci: update vercel build settings` |
-| **types** | TypeScript-only changes | `types(auth): tighten user session types` |
-| **i18n** | Translation / localization changes | `i18n(home): add Thai hero translations` |
-| **ui** | Component-level UI changes | `ui(form): add reusable form field wrapper` |
-| **security** | Security-related changes | `security(auth): prevent session fixation` |
-| **config** | Project configuration changes | `config(tailwind): extend color palette` |
-| **deps** | Dependency updates | `deps(next): upgrade to 15.1.0` |
-| **dx** | Developer experience improvements | `dx(dev): add lint-staged hooks` |

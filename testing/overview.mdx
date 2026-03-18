@@ -1,0 +1,65 @@
+---
+title: 'Testing Overview'
+description: 'Testing strategy, tools, and minimum coverage requirements'
+icon: 'vial'
+---
+
+The base system uses a three-tier testing strategy: **unit tests**, **integration tests**, and **end-to-end tests**. All three are required for production readiness.
+
+## Testing Stack
+
+| Tool | Purpose | Config |
+|---|---|---|
+| [Vitest](https://vitest.dev) | Unit and integration tests | `vitest.config.ts` |
+| [Testing Library](https://testing-library.com) | Component testing | `@testing-library/react` |
+| [MSW](https://mswjs.io) | API mocking | `src/test/mocks/` |
+| [Playwright](https://playwright.dev) | End-to-end tests | `playwright.config.ts` |
+
+## Minimum Coverage: 80%
+
+Coverage is enforced using V8 coverage via Vitest. Run `npm run test:coverage` to generate a report.
+
+## Test-Driven Development
+
+The base system follows a TDD workflow:
+
+<Steps>
+  <Step title="Write test first (RED)">
+    Write a failing test that describes the expected behavior.
+  </Step>
+  <Step title="Run test — it should fail">
+    Confirm the test fails for the right reason.
+  </Step>
+  <Step title="Write minimal implementation (GREEN)">
+    Write just enough code to make the test pass.
+  </Step>
+  <Step title="Run test — it should pass">
+    Confirm all tests pass.
+  </Step>
+  <Step title="Refactor (IMPROVE)">
+    Clean up the implementation while keeping tests green.
+  </Step>
+  <Step title="Verify coverage (80%+)">
+    Run coverage and ensure the threshold is met.
+  </Step>
+</Steps>
+
+## File Organization
+
+| Test Type | Location | Naming |
+|---|---|---|
+| Unit / Integration | `__tests__/` next to source | `*.test.ts(x)` |
+| E2E | `src/test/e2e/` | `*.spec.ts` |
+| Test setup | `src/test/setup.ts` | — |
+| Mock handlers | `src/test/mocks/handlers.ts` | — |
+| Mock server | `src/test/mocks/server.ts` | — |
+
+## Quick Commands
+
+```bash
+npm run test            # Run all tests once
+npm run test:watch      # Watch mode
+npm run test:coverage   # With coverage report
+npm run test:ui         # Open Vitest UI
+npm run test:e2e        # Run Playwright tests
+```

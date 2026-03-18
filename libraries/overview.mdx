@@ -1,0 +1,49 @@
+---
+title: 'Core Libraries'
+description: 'Overview of the shared utilities and services that power the base system'
+icon: 'cubes'
+---
+
+The `src/lib/` directory contains all shared utilities, service integrations, and infrastructure code. These modules are designed to be imported by any part of the application.
+
+## Library Map
+
+<CardGroup cols={2}>
+  <Card title="Environment Validation" icon="key" href="/libraries/env-validation">
+    Zod-validated environment variables with fail-fast startup behavior.
+  </Card>
+  <Card title="Rate Limiting" icon="gauge-high" href="/libraries/rate-limiting">
+    Sliding-window rate limiter with pre-configured presets.
+  </Card>
+  <Card title="Sanitization" icon="broom" href="/libraries/sanitization">
+    HTML escaping, tag stripping, and text normalization.
+  </Card>
+  <Card title="CSRF Protection" icon="shield" href="/libraries/csrf-protection">
+    Origin/Referer header validation for state-changing requests.
+  </Card>
+  <Card title="API Response" icon="code" href="/libraries/api-response">
+    Typed response envelope used across all API routes.
+  </Card>
+  <Card title="Supabase Clients" icon="database" href="/libraries/supabase-clients">
+    Browser and server clients with cookie-based auth.
+  </Card>
+  <Card title="Repository Pattern" icon="layer-group" href="/libraries/repository-pattern">
+    Generic CRUD interface for Supabase tables.
+  </Card>
+  <Card title="Email Service" icon="envelope" href="/libraries/email-service">
+    Resend integration with React Email templates.
+  </Card>
+  <Card title="Internationalization" icon="globe" href="/libraries/internationalization">
+    Locale routing and navigation wrappers via next-intl.
+  </Card>
+</CardGroup>
+
+## Design Principles
+
+These libraries follow a consistent set of principles:
+
+1. **Single responsibility** — each module does one thing well
+2. **Typed interfaces** — every public API is fully typed with TypeScript
+3. **Fail-fast** — invalid configuration causes immediate, clear errors
+4. **Import from `@/lib/`** — never access `process.env` directly or create ad-hoc service instances
+5. **Immutability** — functions return new values, never mutate inputs

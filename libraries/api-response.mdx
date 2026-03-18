@@ -1,0 +1,110 @@
+---
+title: 'API Response'
+description: 'Typed response envelope for consistent API responses'
+icon: 'code'
+---
+
+`src/types/api.ts` defines the standard response envelope used across all API routes. Every endpoint returns the same shape, making client-side handling predictable.
+
+## Response Shape
+
+```typescript
+interface ApiResponse<T = null> {
+  success: boolean;
+  data: T;
+  error: string | null;
+  meta?: PaginationMeta;
+}
+```
+
+### Success Response
+
+```json
+{
+  "success": true,
+  "data": { "id": "123", "name": "John" },
+  "error": null
+}
+```
+
+### Error Response
+
+```json
+{
+  "success": false,
+  "data": null,
+  "error": "Validation failed"
+}
+```
+
+### Paginated Response
+
+```json
+{
+  "success": true,
+  "data": [{ "id": "1" }, { "id": "2" }],
+  "error": null,
+  "meta": {
+    "total": 50,
+    "page": 1,
+    "limit": 10,
+    "totalPages": 5
+  }
+}
+```
+
+## Helper Functions
+
+### `successResponse<T>(data, meta?)`
+
+Creates a success response with typed data and optional pagination metadata:
+
+```typescript
+import { successResponse } from '@/types/api';
+
+return NextResponse.json(successResponse({ id: '123', name: 'John' }));
+
+// With pagination
+return NextResponse.json(
+  successResponse(users, { total: 50, page: 1, limit: 10, totalPages: 5 })
+);
+```
+
+### `errorResponse(message)`
+
+Creates an error response with a user-facing message:
+
+```typescript
+import { errorResponse } from '@/types/api';
+
+return NextResponse.json(errorResponse('Not found'), { status: 404 });
+return NextResponse.json(errorResponse('Too many requests'), { status: 429 });
+```
+
+## PaginationMeta
+
+```typescript
+interface PaginationMeta {
+  total: number;      // Total number of items
+  page: number;       // Current page number
+  limit: number;      // Items per page
+  totalPages: number; // Total number of pages
+}
+```
+
+## Usage in Route Handlers
+
+```typescript
+import { NextResponse } from 'next/server';
+import { successResponse, errorResponse } from '@/types/api';
+
+export async function GET() {
+  try {
+    const data = await fetchData();
+    return NextResponse.json(successResponse(data));
+  } catch (error) {
+    console.error('Fetch failed:', error);
+    return NextResponse.json(errorResponse('Internal error'), { status: 500 });
+  }
+}
+```

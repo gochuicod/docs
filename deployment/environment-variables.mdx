@@ -1,0 +1,65 @@
+---
+title: 'Environment Variables'
+description: 'All environment variables required by the base system'
+icon: 'sliders'
+---
+
+Copy `.env.example` to `.env.local` and fill in values. **Never commit `.env.local` to version control.**
+
+## App
+
+| Variable | Required | Description | Example |
+|---|---|---|---|
+| `NEXT_PUBLIC_SITE_URL` | Yes | Public base URL of the application | `http://localhost:3000` |
+| `NEXT_PUBLIC_SITE_NAME` | Yes | Display name used in metadata and page titles | `"My App"` |
+
+## Resend (Email)
+
+| Variable | Required | Description | Example |
+|---|---|---|---|
+| `RESEND_API_KEY` | Yes | Resend API key (server-side only, starts with `re_`) | `re_abc123XYZ` |
+| `RESEND_FROM_EMAIL` | Yes | Verified sender address for outgoing emails | `no-reply@yourdomain.com` |
+| `RESEND_ADMIN_EMAIL` | Yes | Admin inbox for contact form submissions | `hello@yourdomain.com` |
+
+Get your API key at [resend.com/api-keys](https://resend.com/api-keys). The from-address must be a verified sender domain.
+
+## Supabase (Database & Auth)
+
+| Variable | Required | Description | Example |
+|---|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Yes | Supabase project URL (safe to expose) | `https://abcdef.supabase.co` |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Yes | Anonymous key (safe to expose, RLS-limited) | `eyJ...` |
+| `SUPABASE_SERVICE_ROLE_KEY` | Yes | Service role key — **server-side only**, bypasses RLS | `eyJ...` |
+| `SUPABASE_PROJECT_ID` | Yes | Project reference ID for CLI tooling | `abcdefghijklmnop` |
+
+Find these in Supabase Dashboard > Project Settings > API.
+
+<Warning>
+`SUPABASE_SERVICE_ROLE_KEY` bypasses all Row Level Security policies. Never expose this key to the client. Only use it in server-side code.
+</Warning>
+
+## Build & CI (Optional)
+
+| Variable | Required | Description | Example |
+|---|---|---|---|
+| `ANALYZE` | No | Enable Next.js bundle analyzer during build | `true` |
+| `CI` | No | Set by CI providers automatically | `true` |
+| `PLAYWRIGHT_BASE_URL` | No | Override base URL for E2E tests | `http://localhost:3000` |
+
+## Payload CMS (Optional)
+
+| Variable | Required | Description | Example |
+|---|---|---|---|
+| `PAYLOAD_SECRET` | No | JWT signing secret (min 32 chars) | `openssl rand -base64 32` |
+| `DATABASE_URL` | No | PostgreSQL connection string for Payload CMS | `postgres://user:pass@host:5432/db` |
+
+## Runtime Validation
+
+All environment variables are validated at startup via `src/lib/env.ts` using Zod. Missing required variables cause an immediate startup failure with a clear error:
+
+```
+Invalid environment variables:
+  ✗ RESEND_API_KEY: RESEND_API_KEY is required
+
+See .env.example for required variables.
+```

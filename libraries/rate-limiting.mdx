@@ -1,0 +1,76 @@
+---
+title: 'Rate Limiting'
+description: 'Sliding-window rate limiter for API route protection'
+icon: 'gauge-high'
+---
+
+`src/lib/rate-limit.ts` provides a simple sliding-window rate limiter using in-memory storage. It ships with two pre-configured limiters and a factory function for custom limits.
+
+## Pre-configured Limiters
+
+| Export | Limit | Window | Use Case |
+|---|---|---|---|
+| `contactFormLimiter` | 5 req/min | 60 seconds | Contact form submissions |
+| `apiLimiter` | 60 req/min | 60 seconds | General API endpoints |
+
+## Usage
+
+```typescript
+import { contactFormLimiter } from '@/lib/rate-limit';
+import { errorResponse } from '@/types/api';
+
+export async function POST(req: Request) {
+  const ip = req.headers.get('x-forwarded-for') ?? 'anonymous';
+  const { success, remaining, resetAt } = contactFormLimiter.check(ip);
+
+  if (!success) {
+    return NextResponse.json(errorResponse('Too many requests'), { status: 429 });
+  }
+
+  // remaining: number of requests left in this window
+  // resetAt: timestamp when the window resets
+}
+```
+
+## Custom Limiters
+
+```typescript
+import { createRateLimiter } from '@/lib/rate-limit';
+
+const uploadLimiter = createRateLimiter({
+  limit: 10,         // max requests per window
+  windowMs: 300_000, // 5-minute window
+});
+```
+
+## API
+
+### `createRateLimiter(options)`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `options.limit` | `number` | Maximum requests allowed within the window |
+| `options.windowMs` | `number` | Time window in milliseconds |
+
+Returns an object with:
+
+| Method | Returns | Description |
+|---|---|---|
+| `check(key)` | `RateLimitResult` | Check if the key is within limits |
+| `cleanup()` | `void` | Prune expired entries to prevent memory growth |
+
+### `RateLimitResult`
+
+```typescript
+interface RateLimitResult {
+  success: boolean;   // true if within limits
+  remaining: number;  // requests left in this window
+  resetAt: number;    // timestamp when the window resets
+}
+```
+
+## Production Considerations
+
+<Warning>
+In-memory storage resets when the server restarts and does not share state across serverless function instances. For production serverless deployments, use [Upstash Redis Rate Limit](https://upstash.com/docs/redis/sdks/ratelimit-ts/overview).
+</Warning>

@@ -1,15 +1,66 @@
-These steps will get you up and running with the Wisedrive codebase locally.
+---
+title: 'Quickstart'
+description: 'Get the base system running locally in under 5 minutes'
+icon: 'bolt'
+---
 
-## 🛠 Prerequisites
-- Node.js (LTS)
-- npm / pnpm / yarn
-- Git
-- Environment variables (ask team for .env)
-- IDE of your choice (VSCode, Zed, etc.)
+## Prerequisites
 
-## 🚀 Clone & Install
+- **Node.js 20+** (LTS recommended)
+- **npm** (included with Node.js)
+- **Git**
+- A **Supabase** project (for auth/database features)
+- A **Resend** account (for email features)
+- IDE of your choice (VSCode, Zed, Cursor, etc.)
 
-```bash
-git clone https://github.com/gochuicod/wisedrive.git
-cd wisedrive
-npm install
+## Setup
+
+<Steps>
+  <Step title="Clone the repository">
+    ```bash
+    git clone https://github.com/gochuicod/wisedrive.git
+    cd wisedrive
+    ```
+  </Step>
+  <Step title="Install dependencies">
+    ```bash
+    npm install
+    ```
+  </Step>
+  <Step title="Configure environment variables">
+    ```bash
+    cp .env.example .env.local
+    ```
+    Edit `.env.local` and fill in your values. See [Environment Variables](/deployment/environment-variables) for the full list.
+  </Step>
+  <Step title="Start the development server">
+    ```bash
+    npm run dev
+    ```
+    Open [http://localhost:3000](http://localhost:3000) in your browser.
+  </Step>
+</Steps>
+
+## Verify Your Setup
+
+Once the dev server is running:
+
+1. Visit `http://localhost:3000` — you should see the home page
+2. Visit `http://localhost:3000/api/health` — you should see `{"success":true,"data":{"status":"ok"},"error":null}`
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Project Structure" icon="folder-tree" href="/architecture/project-structure">
+    Understand how the codebase is organized.
+  </Card>
+  <Card title="Conventions" icon="scale-balanced" href="/architecture/conventions">
+    Learn our naming and coding conventions.
+  </Card>
+  <Card title="Tech Stack" icon="layer-group" href="/development">
+    Explore the full technology stack.
+  </Card>
+  <Card title="Git Workflow" icon="code-branch" href="/contributing/git-workflow">
+    Understand our branching and commit strategy.
+  </Card>
+</CardGroup>

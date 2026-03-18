@@ -1,0 +1,107 @@
+---
+title: 'Security Overview'
+description: 'OWASP Top 10 coverage, secret management, and incident response procedures'
+icon: 'shield-halved'
+---
+
+Security is built into the base system at every layer. This page covers the overall security posture, how vulnerabilities are mitigated, and what to do when incidents occur.
+
+## OWASP Top 10 Coverage
+
+| # | Vulnerability | Status | Implementation |
+|---|---|---|---|
+| A1 | Broken Access Control | Addressed | Supabase RLS policies; route-level auth checks |
+| A2 | Cryptographic Failures | Addressed | HSTS header; HTTPS enforced; no secrets in source |
+| A3 | Injection | Addressed | Zod validation; parameterized Supabase queries; `escapeHtml()` |
+| A4 | Insecure Design | Addressed | Rate limiting; fail-fast env validation; minimal API surface |
+| A5 | Security Misconfiguration | Addressed | Security headers in `next.config.ts`; CSP; `poweredByHeader: false` |
+| A6 | Vulnerable Components | Ongoing | Run `npm audit` regularly; keep deps updated |
+| A7 | Authentication Failures | Addressed | Supabase Auth; session cookies with `SameSite=Lax` |
+| A8 | Software & Data Integrity | Addressed | No `eval()`; CSP blocks unsigned scripts |
+| A9 | Logging & Monitoring | Partial | Server-side `console.error`; add Sentry/Datadog for production |
+| A10 | SSRF | Addressed | No user-controlled URLs in server-side fetches |
+
+## Secret Management
+
+<Warning>
+Never hardcode secrets in source code. Store them in `.env.local` (git-ignored) or your hosting provider's environment variable system.
+</Warning>
+
+All required environment variables are validated at startup via `src/lib/env.ts`. Missing variables cause an immediate startup failure with a clear error message pointing to the missing variable.
+
+**If a secret is exposed:**
+1. Rotate the secret immediately
+2. Check git history for exposure scope
+3. Update all deployments with the new secret
+4. Review access logs for unauthorized usage
+
+## Pre-Commit Security Checklist
+
+Before every commit, verify:
+
+<Steps>
+  <Step title="No secrets in staged files">
+    ```bash
+    git diff --staged | grep -i 'api_key\|password\|secret'
+    ```
+  </Step>
+  <Step title="All user inputs validated with Zod">
+    Every API route must validate input at the boundary.
+  </Step>
+  <Step title="Rate limiting applied">
+    New API routes must include `contactFormLimiter` or `apiLimiter`.
+  </Step>
+  <Step title="CSRF protection enabled">
+    State-changing routes call `validateCsrfOrigin(req)`.
+  </Step>
+  <Step title="No unsafe HTML rendering">
+    No `dangerouslySetInnerHTML` with unescaped user input. No raw HTML string interpolation.
+  </Step>
+  <Step title="Dependencies audited">
+    ```bash
+    npm audit
+    ```
+  </Step>
+</Steps>
+
+## Dependency Audits
+
+Run regularly (recommended: weekly in CI):
+
+```bash
+npm audit              # check for vulnerabilities
+npm audit fix          # auto-fix non-breaking vulnerabilities
+```
+
+Add to your CI pipeline:
+
+```yaml
+- name: Audit dependencies
+  run: npm audit --audit-level=high
+```
+
+## Incident Response
+
+<Steps>
+  <Step title="Stop">
+    Take the affected service offline if actively exploited.
+  </Step>
+  <Step title="Assess">
+    Determine the blast radius — which data and which users are affected.
+  </Step>
+  <Step title="Revoke">
+    Rotate all secrets that may have been exposed.
+  </Step>
+  <Step title="Fix">
+    Patch the vulnerability in a hotfix branch.
+  </Step>
+  <Step title="Deploy">
+    Deploy the fix and re-enable the service.
+  </Step>
+  <Step title="Review">
+    Audit similar patterns across the codebase.
+  </Step>
+  <Step title="Document">
+    Update security documentation with the incident and resolution.
+  </Step>
+</Steps>

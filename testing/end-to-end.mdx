@@ -1,0 +1,83 @@
+---
+title: 'End-to-End Tests'
+description: 'Writing and running Playwright E2E tests for critical user flows'
+icon: 'browser'
+---
+
+End-to-end tests use [Playwright](https://playwright.dev) to verify critical user flows in a real browser. E2E specs live in `src/test/e2e/`.
+
+## Running E2E Tests
+
+```bash
+npm run test:e2e
+```
+
+Set `PLAYWRIGHT_BASE_URL` in `.env.local` to override the test target URL (defaults to `NEXT_PUBLIC_SITE_URL`).
+
+## Writing E2E Tests
+
+```typescript
+// src/test/e2e/homepage.spec.ts
+import { test, expect } from '@playwright/test';
+
+test('homepage loads and displays hero section', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('h1')).toBeVisible();
+});
+
+test('navigation links work', async ({ page }) => {
+  await page.goto('/');
+  await page.click('a[href="/#about"]');
+  await expect(page.locator('#about')).toBeInViewport();
+});
+
+test('contact form validates required fields', async ({ page }) => {
+  await page.goto('/#contact');
+  await page.click('button[type="submit"]');
+  await expect(page.locator('text=Name is required')).toBeVisible();
+});
+```
+
+## Best Practices
+
+<CardGroup cols={2}>
+  <Card title="Test Critical Paths" icon="route">
+    Focus on user-facing flows: navigation, form submissions, authentication.
+  </Card>
+  <Card title="Use Stable Selectors" icon="crosshairs">
+    Prefer `role`, `label`, and `data-testid` attributes over CSS selectors.
+  </Card>
+  <Card title="Keep Tests Independent" icon="diagram-project">
+    Each test should set up its own state. Don't rely on test ordering.
+  </Card>
+  <Card title="Handle Async Properly" icon="clock">
+    Use Playwright's built-in waiting (`expect(...).toBeVisible()`) instead of manual timeouts.
+  </Card>
+</CardGroup>
+
+## Configuration
+
+Key settings from `playwright.config.ts`:
+
+| Setting | Purpose |
+|---|---|
+| `baseURL` | Target URL for tests |
+| `timeout` | Per-test timeout |
+| `retries` | Number of retry attempts for flaky tests |
+| `projects` | Browser configurations (Chromium, Firefox, WebKit) |
+
+## Debugging
+
+```bash
+# Run with headed browser (see what's happening)
+npx playwright test --headed
+
+# Run a specific test file
+npx playwright test src/test/e2e/homepage.spec.ts
+
+# Open the Playwright trace viewer after failures
+npx playwright show-trace test-results/trace.zip
+
+# Generate tests interactively
+npx playwright codegen localhost:3000
+```

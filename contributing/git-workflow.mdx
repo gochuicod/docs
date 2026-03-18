@@ -1,0 +1,60 @@
+---
+title: 'Git Workflow'
+description: 'Branching strategy, commit conventions, and merge rules'
+icon: 'code-branch'
+---
+
+## Branch Strategy
+
+We use **feature branches**. The rules:
+
+| Branch | Purpose | Who Can Merge |
+|---|---|---|
+| `main` | Production-ready code | Lead developer / authorized members |
+| `staging` | Testing and staging environment | Authorized members |
+| `hotfix/*` | Critical fixes requiring immediate attention | Any developer |
+| Feature branches | New features and changes | Any developer (via PR) |
+
+## Branch Naming
+
+Branch from `main` using these prefixes:
+
+```
+section/section-name       → e.g., section/hero
+page/page-name             → e.g., page/about
+components/component-name  → e.g., components/navbar
+hotfix/issue-description   → e.g., hotfix/login-redirect
+```
+
+## Commit Message Format
+
+```
+type(scope): description
+```
+
+### Types
+
+| Type | Meaning | Example |
+|---|---|---|
+| `feat` | A new feature | `feat(ui): add dark mode toggle` |
+| `fix` | A bug fix | `fix(auth): resolve login redirect loop` |
+| `chore` | Maintenance/config | `chore(deps): upgrade next-intl` |
+| `style` | UI/CSS changes (no logic) | `style(home): adjust hero padding` |
+| `refactor` | Code change (no feature/fix) | `refactor(utils): simplify date format` |
+| `test` | Adding or fixing tests | `test(auth): add unit tests for login` |
+| `perf` | Performance improvements | `perf(image): optimize logo loading` |
+| `docs` | Documentation only | `docs: update readme rules` |
+| `ci` | CI/CD changes | `ci: update vercel build settings` |
+| `security` | Security-related changes | `security(auth): prevent session fixation` |
+| `i18n` | Translation/localization | `i18n(home): add Thai hero translations` |
+| `ui` | Component-level UI changes | `ui(form): add reusable form field wrapper` |
+| `config` | Project configuration | `config(tailwind): extend color palette` |
+| `deps` | Dependency updates | `deps(next): upgrade to 15.1.0` |
+| `dx` | Developer experience | `dx(dev): add lint-staged hooks` |
+| `types` | TypeScript-only changes | `types(auth): tighten user session types` |
+| `build` | Build system updates | `build(npm): update lockfile` |
+| `revert` | Reverting a previous commit | `revert: restore previous navbar layout` |
+
+## Forking
+
+If you prefer to **fork** the repository, create a pull request from your forked repository. Otherwise, you will receive a **collaboration invite** to the main repo.

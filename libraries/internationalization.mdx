@@ -1,0 +1,107 @@
+---
+title: 'Internationalization'
+description: 'Locale routing and translation management with next-intl'
+icon: 'globe'
+---
+
+The base system uses [next-intl](https://next-intl.dev) for internationalization. Locale configuration is centralized in `src/config/site.ts` — all other i18n files read from there.
+
+## How It Works
+
+1. **`src/config/site.ts`** defines available locales and the default locale
+2. **`src/i18n/routing.ts`** creates the routing configuration from `siteConfig`
+3. **`middleware.ts`** detects the user's locale and redirects accordingly
+4. **`messages/<locale>.json`** files contain translation strings
+
+## Configuration
+
+All locale settings are in one place:
+
+```typescript
+// src/config/site.ts
+export const siteConfig = {
+  locales: ['en', 'jp'] as const,
+  defaultLocale: 'en' as const,
+  // ...
+};
+```
+
+The routing configuration reads from `siteConfig`:
+
+```typescript
+// src/i18n/routing.ts
+import { defineRouting } from 'next-intl/routing';
+import { createNavigation } from 'next-intl/navigation';
+import { siteConfig } from '@/config/site';
+
+export const routing = defineRouting({
+  locales: siteConfig.locales,
+  defaultLocale: siteConfig.defaultLocale,
+});
+
+export const { Link, redirect, usePathname, useRouter } =
+  createNavigation(routing);
+```
+
+## Navigation Components
+
+Always import navigation utilities from `@/i18n/routing` instead of `next/navigation`. These wrappers automatically preserve the current locale:
+
+```typescript
+import { Link, usePathname, useRouter, redirect } from '@/i18n/routing';
+
+// Link automatically adds the locale prefix
+<Link href="/about">About</Link>
+
+// usePathname returns the path without the locale prefix
+const pathname = usePathname(); // "/about" not "/en/about"
+```
+
+## Translation Files
+
+Translations live in `messages/<locale>.json`:
+
+```json
+// messages/en.json
+{
+  "homepage": {
+    "heroTitle": "Welcome to Our Platform",
+    "heroDescription": "Build something amazing"
+  },
+  "metadata": {
+    "title": "My App"
+  }
+}
+```
+
+## Adding a New Locale
+
+<Steps>
+  <Step title="Update siteConfig">
+    Add the locale code to the `locales` array in `src/config/site.ts`.
+  </Step>
+  <Step title="Create translation file">
+    Create `messages/<locale>.json` with all required translation keys.
+  </Step>
+  <Step title="Restart the dev server">
+    The routing and middleware update automatically — no other files need changes.
+  </Step>
+</Steps>
+
+## Middleware
+
+The middleware handles locale detection and redirects:
+
+```typescript
+// middleware.ts
+import createMiddleware from 'next-intl/middleware';
+import { routing } from './src/i18n/routing';
+
+export default createMiddleware(routing);
+
+export const config = {
+  matcher: ['/((?!api|_next|_vercel|.*\\..*).*)'],
+};
+```
+
+The matcher excludes API routes, Next.js internals, and static files from locale processing.

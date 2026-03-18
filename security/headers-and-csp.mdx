@@ -1,0 +1,86 @@
+---
+title: 'Security Headers & CSP'
+description: 'HTTP security headers and Content Security Policy configuration'
+icon: 'lock'
+---
+
+All security headers are configured in `next.config.ts` and applied to every route via the `headers()` async function.
+
+## Security Headers
+
+| Header | Value | Purpose |
+|---|---|---|
+| `X-Content-Type-Options` | `nosniff` | Prevents MIME-type sniffing |
+| `X-Frame-Options` | `DENY` | Prevents clickjacking |
+| `X-XSS-Protection` | `0` | Disabled in favor of CSP |
+| `Referrer-Policy` | `strict-origin-when-cross-origin` | Controls referrer information |
+| `Permissions-Policy` | `camera=(), microphone=(), geolocation=()` | Restricts browser feature access |
+| `Strict-Transport-Security` | `max-age=63072000; includeSubDomains; preload` | Forces HTTPS for 2 years |
+
+## Content Security Policy
+
+The CSP is defined as a semicolon-separated string in `next.config.ts`:
+
+```typescript
+const csp = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://va.vercel-scripts.com",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "img-src 'self' data: https:",
+  "font-src 'self' https://fonts.gstatic.com",
+  "connect-src 'self'",
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+].join('; ');
+```
+
+### Directive Breakdown
+
+| Directive | Value | Why |
+|---|---|---|
+| `default-src` | `'self'` | Only allow resources from the same origin by default |
+| `script-src` | `'self' 'unsafe-inline' 'unsafe-eval'` | Required by Next.js; Vercel Analytics CDN allowed |
+| `style-src` | `'self' 'unsafe-inline'` | Required by Next.js for inline styles; Google Fonts allowed |
+| `img-src` | `'self' data: https:` | Allow images from same origin, data URIs, and any HTTPS source |
+| `font-src` | `'self'` + Google Fonts | Load fonts from self and Google |
+| `connect-src` | `'self'` | Restrict fetch/XHR to same origin |
+| `frame-ancestors` | `'none'` | Prevent embedding in iframes (same as X-Frame-Options: DENY) |
+| `base-uri` | `'self'` | Prevent base tag injection |
+| `form-action` | `'self'` | Forms can only submit to same origin |
+
+### Customizing CSP
+
+When adding third-party services, update the relevant directive:
+
+```typescript
+// Adding Supabase
+"connect-src 'self' https://your-project.supabase.co",
+
+// Adding an analytics service
+"script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com https://analytics.example.com",
+```
+
+<Warning>
+Always use the most restrictive CSP possible. Only add domains that your application actually needs to communicate with.
+</Warning>
+
+## How Headers Are Applied
+
+```typescript
+// next.config.ts
+const nextConfig: NextConfig = {
+  poweredByHeader: false,  // Remove X-Powered-By header
+
+  async headers() {
+    return [
+      {
+        source: '/(.*)',   // Apply to ALL routes
+        headers: securityHeaders,
+      },
+    ];
+  },
+};
+```
+
+The `poweredByHeader: false` setting removes the default `X-Powered-By: Next.js` header, which prevents attackers from identifying the framework in use.

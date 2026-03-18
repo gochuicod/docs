@@ -1,0 +1,68 @@
+---
+title: 'Sanitization'
+description: 'HTML escaping, tag stripping, and text normalization utilities'
+icon: 'broom'
+---
+
+`src/lib/sanitize.ts` provides utilities to prevent XSS when user-supplied content is embedded into HTML strings.
+
+<Info>
+When using React components or React Email templates, JSX escaping handles sanitization automatically. These utilities are only needed in **plain string contexts**.
+</Info>
+
+## Functions
+
+### `escapeHtml(value: string): string`
+
+Escapes HTML special characters (`&`, `<`, `>`, `"`, `'`, `/`) for safe inclusion in HTML:
+
+```typescript
+import { escapeHtml } from '@/lib/sanitize';
+
+const safe = escapeHtml('<script>alert("xss")</script>');
+// → '&lt;script&gt;alert(&quot;xss&quot;)&lt;/script&gt;'
+```
+
+### `stripHtml(value: string): string`
+
+Removes all HTML tags, returning plain text:
+
+```typescript
+import { stripHtml } from '@/lib/sanitize';
+
+const plain = stripHtml('<b>Hello</b> <em>world</em>');
+// → 'Hello world'
+```
+
+### `normalizeWhitespace(value: string): string`
+
+Trims leading/trailing whitespace and collapses internal whitespace:
+
+```typescript
+import { normalizeWhitespace } from '@/lib/sanitize';
+
+const clean = normalizeWhitespace('  hello   world  ');
+// → 'hello world'
+```
+
+### `sanitizeText(value: string): string`
+
+Combines `stripHtml` and `normalizeWhitespace` — the general-purpose cleanup function:
+
+```typescript
+import { sanitizeText } from '@/lib/sanitize';
+
+const clean = sanitizeText('  <b>Hello</b>   world  ');
+// → 'Hello world'
+```
+
+## When to Use Each
+
+| Scenario | Function |
+|---|---|
+| Embedding user input in HTML strings | `escapeHtml()` |
+| Storing rich-text input as plain text | `stripHtml()` |
+| Cleaning up form input | `normalizeWhitespace()` |
+| General text cleanup before storage | `sanitizeText()` |
+| React component props | Not needed (JSX escapes automatically) |
+| React Email templates | Not needed (JSX escapes automatically) |

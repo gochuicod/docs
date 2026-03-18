@@ -1,0 +1,116 @@
+---
+title: 'Conventions'
+description: 'Naming, coding, and organizational conventions enforced across all projects'
+icon: 'scale-balanced'
+---
+
+Consistent conventions make the codebase predictable and easy to navigate. These rules apply to every project built on the base system.
+
+## File and Folder Naming
+
+| Entity | Convention | Example |
+|---|---|---|
+| Component files | `PascalCase.tsx` | `Navbar.tsx`, `ContactForm.tsx` |
+| Utility files | `kebab-case.ts` | `rate-limit.ts`, `api-client.ts` |
+| Hook files | `useCamelCase.ts` | `useSmoothScroll.ts` |
+| Type/interface files | `kebab-case.ts` | `api.ts`, `database.ts` |
+| Test files | `*.test.ts(x)` | `rate-limit.test.ts`, `Navbar.test.tsx` |
+| E2E test files | `*.spec.ts` | `homepage.spec.ts` |
+| Folders | `kebab-case` | `lib/`, `components/common/` |
+| Asset files | `snake_case` | `hero_image.png`, `og_image.png` |
+
+## Code Naming
+
+| Entity | Convention | Example |
+|---|---|---|
+| React components | `PascalCase` | `function Navbar()` |
+| Functions | `camelCase` | `function sendContactEmails()` |
+| Variables | `camelCase` | `const userEmail = ...` |
+| Constants | `UPPER_SNAKE_CASE` | `const MAX_RETRIES = 3` |
+| Config objects | `camelCase` | `const siteConfig = { ... }` |
+| TypeScript types | `PascalCase` | `type ContactFormData` |
+| TypeScript interfaces | `PascalCase` | `interface ApiResponse<T>` |
+| Zod schemas | `camelCase` + `Schema` suffix | `const contactSchema = z.object(...)` |
+| Hooks | `useCamelCase` | `const useSmoothScroll = () => ...` |
+| Environment variables | `UPPER_SNAKE_CASE` | `RESEND_API_KEY` |
+| CSS custom properties | `--category-name` | `--primary-500`, `--text-h1-size` |
+| i18n keys | `camelCase` nested | `homepage.heroTitle` |
+| URL paths | `kebab-case` | `/about-us` |
+
+## Component Rules
+
+<Steps>
+  <Step title="One component per file">
+    Name the file the same as the exported component.
+  </Step>
+  <Step title="Props interface above the component">
+    Define the props interface directly above the component function, not in a separate types file.
+  </Step>
+  <Step title="Keep components under 200 lines">
+    Extract sub-components if a component grows beyond this limit.
+  </Step>
+  <Step title="Avoid any">
+    Type everything explicitly. Use `unknown` if the type is truly unknown.
+  </Step>
+  <Step title="Prefer named exports for utilities">
+    Use default exports for pages and components only.
+  </Step>
+</Steps>
+
+## Import Order
+
+Enforced by Prettier and ESLint:
+
+```typescript
+// 1. Node built-ins
+import path from 'path';
+
+// 2. External packages
+import { z } from 'zod';
+import { NextResponse } from 'next/server';
+
+// 3. Internal @/ imports (types, libs, components)
+import { env } from '@/lib/env';
+import { Button } from '@/components/ui/button';
+
+// 4. Relative imports
+import { HeroSection } from './sections/HeroSection';
+```
+
+## CSS and Tailwind
+
+- Use **design tokens** (CSS custom properties) for all brand values
+- Prefer **Tailwind utility classes** over custom CSS
+- Custom CSS only in `globals.css` under `@layer base`
+- Use `cn()` from `@/lib/utils` for conditional class merging
+- Never use inline styles (`style={{ ... }}`)
+
+```tsx
+// Correct: conditional classes with cn()
+<div className={cn('rounded-lg p-4', isActive && 'bg-primary text-white')} />
+
+// Wrong: inline styles
+<div style={{ borderRadius: '8px', padding: '16px' }} />
+```
+
+## API Route Rules
+
+Every API route handler must follow this pattern:
+
+1. **Validate** all input with Zod at the route level
+2. **Rate limit** using `contactFormLimiter` or `apiLimiter`
+3. **CSRF check** with `validateCsrfOrigin(req)` for mutations
+4. **Return** typed `ApiResponse<T>` via `successResponse()` / `errorResponse()`
+5. **Log** errors server-side — never leak stack traces to the client
+
+## Immutability
+
+Always create new objects instead of mutating existing ones:
+
+```typescript
+// Correct: create a new object
+const updated = { ...original, name: 'new name' };
+
+// Wrong: mutate in place
+original.name = 'new name';
+```

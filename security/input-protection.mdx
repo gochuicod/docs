@@ -1,0 +1,178 @@
+---
+title: 'Input Protection'
+description: 'CSRF protection, rate limiting, and input sanitization utilities'
+icon: 'filter'
+---
+
+The base system provides three layers of input protection: CSRF validation, rate limiting, and HTML sanitization. These are applied at the API route level.
+
+## CSRF Protection
+
+CSRF protection uses **Origin/Referer header validation** to reject requests from unexpected origins.
+
+```typescript
+import { validateCsrfOrigin } from '@/lib/csrf';
+
+export async function POST(req: Request) {
+  if (!validateCsrfOrigin(req)) {
+    return NextResponse.json(errorResponse('Forbidden'), { status: 403 });
+  }
+  // ... handle the request
+}
+```
+
+### How It Works
+
+1. Reads the `Origin` header from the request
+2. Compares it against `NEXT_PUBLIC_SITE_URL`
+3. Falls back to `Referer` header if `Origin` is absent
+4. Allows requests with no Origin/Referer (server-to-server)
+5. Skips validation in development (`localhost`)
+
+<Info>
+Supabase's `SameSite=Lax` cookies provide additional baseline protection against cross-site form submissions.
+</Info>
+
+**When to apply:** Call `validateCsrfOrigin(req)` on all state-changing routes (POST, PUT, DELETE).
+
+## Rate Limiting
+
+The rate limiter uses a **sliding-window algorithm** with in-memory storage.
+
+### Pre-configured Limiters
+
+| Limiter | Limit | Window | Use Case |
+|---|---|---|---|
+| `contactFormLimiter` | 5 requests | 1 minute | Contact form submissions |
+| `apiLimiter` | 60 requests | 1 minute | General API endpoints |
+
+### Usage
+
+```typescript
+import { contactFormLimiter } from '@/lib/rate-limit';
+import { errorResponse } from '@/types/api';
+
+export async function POST(req: Request) {
+  const ip = req.headers.get('x-forwarded-for') ?? 'anonymous';
+  const { success } = contactFormLimiter.check(ip);
+
+  if (!success) {
+    return NextResponse.json(errorResponse('Too many requests'), { status: 429 });
+  }
+
+  // ... handle the request
+}
+```
+
+### Creating Custom Limiters
+
+```typescript
+import { createRateLimiter } from '@/lib/rate-limit';
+
+const uploadLimiter = createRateLimiter({
+  limit: 10,        // max 10 requests
+  windowMs: 300_000, // per 5 minutes
+});
+```
+
+<Warning>
+In-memory storage is only suitable for single-instance deployments. For Vercel/serverless, use [Upstash Redis Rate Limit](https://upstash.com/docs/redis/sdks/ratelimit-ts/overview) instead.
+</Warning>
+
+## Input Sanitization
+
+Four sanitization utilities are available in `src/lib/sanitize.ts`:
+
+| Function | Purpose | When to Use |
+|---|---|---|
+| `escapeHtml(value)` | Escape HTML special characters | Embedding user input in HTML strings |
+| `stripHtml(value)` | Remove all HTML tags | Storing rich-text input as plain text |
+| `normalizeWhitespace(value)` | Trim and normalize whitespace | Cleaning up user input |
+| `sanitizeText(value)` | Strip HTML + normalize whitespace | General-purpose text cleanup |
+
+### When Sanitization Is Needed
+
+<CardGroup cols={2}>
+  <Card title="Needed" icon="check">
+    Plain HTML string contexts (e.g., email templates built without React)
+  </Card>
+  <Card title="Not Needed" icon="xmark">
+    React components and React Email templates — JSX escaping handles this automatically
+  </Card>
+</CardGroup>
+
+```typescript
+import { escapeHtml, sanitizeText } from '@/lib/sanitize';
+
+// In a plain HTML email template
+const html = `<p>Message from: ${escapeHtml(userName)}</p>`;
+
+// Cleaning user input before storage
+const cleanMessage = sanitizeText(rawInput);
+```
+
+## Zod Validation
+
+All user input is validated at the API boundary using Zod schemas:
+
+```typescript
+import { contactSchema } from '@/lib/validators/contact.schema';
+
+export async function POST(req: Request) {
+  const body = await req.json();
+  const result = contactSchema.safeParse(body);
+
+  if (!result.success) {
+    return NextResponse.json(
+      errorResponse('Validation failed'),
+      { status: 400 }
+    );
+  }
+
+  // result.data is fully typed and validated
+  const { name, email, message } = result.data;
+}
+```
+
+## Complete API Route Pattern
+
+Putting it all together, every API route should follow this pattern:
+
+```typescript
+import { NextResponse } from 'next/server';
+import { validateCsrfOrigin } from '@/lib/csrf';
+import { contactFormLimiter } from '@/lib/rate-limit';
+import { contactSchema } from '@/lib/validators/contact.schema';
+import { successResponse, errorResponse } from '@/types/api';
+
+export async function POST(req: Request) {
+  // 1. CSRF check
+  if (!validateCsrfOrigin(req)) {
+    return NextResponse.json(errorResponse('Forbidden'), { status: 403 });
+  }
+
+  // 2. Rate limit
+  const ip = req.headers.get('x-forwarded-for') ?? 'anonymous';
+  const { success: withinLimit } = contactFormLimiter.check(ip);
+  if (!withinLimit) {
+    return NextResponse.json(errorResponse('Too many requests'), { status: 429 });
+  }
+
+  // 3. Validate input
+  const body = await req.json();
+  const result = contactSchema.safeParse(body);
+  if (!result.success) {
+    return NextResponse.json(errorResponse('Invalid input'), { status: 400 });
+  }
+
+  try {
+    // 4. Business logic
+    const data = await processRequest(result.data);
+    return NextResponse.json(successResponse(data));
+  } catch (error) {
+    // 5. Error handling (never leak internals)
+    console.error('Request failed:', error);
+    return NextResponse.json(errorResponse('Internal error'), { status: 500 });
+  }
+}
+```

@@ -1,0 +1,73 @@
+---
+title: 'Supabase Clients'
+description: 'Browser and server Supabase clients with cookie-based auth'
+icon: 'database'
+---
+
+The base system provides two Supabase client factories in `src/lib/supabase/` — one for client components and one for server-side code. Both are typed with auto-generated database types.
+
+## Browser Client
+
+`src/lib/supabase/client.ts` — use in Client Components (`'use client'`).
+
+```typescript
+import { createClient } from '@/lib/supabase/client';
+
+export function MyClientComponent() {
+  const supabase = createClient();
+
+  // Use supabase for client-side queries (RLS applies)
+  const { data } = await supabase.from('profiles').select('*');
+}
+```
+
+Creates a singleton browser client that persists across re-renders. Uses the public anon key — Row Level Security (RLS) policies control access.
+
+## Server Client
+
+`src/lib/supabase/server.ts` — use in Server Components, Route Handlers, and Server Actions.
+
+```typescript
+import { createClient } from '@/lib/supabase/server';
+
+// Default: uses anon key (RLS applies)
+const supabase = await createClient();
+
+// Admin operations: bypasses RLS
+const supabaseAdmin = await createClient({ useServiceRole: true });
+```
+
+The server client reads and writes auth cookies to maintain the user's session on the server.
+
+<Warning>
+The service role key bypasses all Row Level Security policies. Only use `{ useServiceRole: true }` for admin operations that explicitly need to bypass RLS.
+</Warning>
+
+## Type Generation
+
+Database types are auto-generated from your Supabase schema:
+
+```bash
+npm run db:types
+```
+
+This runs `supabase gen types typescript` and outputs to `src/types/database.ts`. Run this command after any schema change to keep types in sync.
+
+<Info>
+Requires `SUPABASE_PROJECT_ID` to be set in `.env.local`.
+</Info>
+
+## Architecture
+
+```
+Client Component ('use client')
+  └─ createClient() from supabase/client.ts
+       └─ Uses @supabase/ssr createBrowserClient
+       └─ Anon key (RLS enforced)
+
+Server Component / Route Handler / Server Action
+  └─ createClient() from supabase/server.ts
+       └─ Uses @supabase/ssr createServerClient
+       └─ Cookie-based session management
+       └─ Anon key (default) or Service role key (admin)
+```

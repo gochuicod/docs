@@ -1,0 +1,121 @@
+---
+title: 'Configuration'
+description: 'Central site configuration, Next.js setup, and tooling configuration'
+icon: 'gear'
+---
+
+The base system centralizes configuration to minimize the number of files you need to touch when setting up a new project.
+
+## Site Configuration
+
+`src/config/site.ts` is the single source of truth for site-wide values. Metadata, SEO, components, and email templates all read from here.
+
+```typescript
+export const siteConfig = {
+  name: process.env.NEXT_PUBLIC_SITE_NAME ?? 'My App',
+  description: 'Built on the base system — fast, accessible, and production-ready.',
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000',
+  ogImage: '/og-image.png',
+
+  // Locales — change these to add/remove languages
+  locales: ['en', 'jp'] as const,
+  defaultLocale: 'en' as const,
+
+  // Navigation links (update per project)
+  navLinks: [
+    { label: 'Home', href: '/' },
+    { label: 'About', href: '/#about' },
+    { label: 'Contact', href: '/#contact' },
+  ],
+
+  social: {
+    twitter: '',
+    linkedin: '',
+    github: '',
+  },
+} as const;
+```
+
+<Tip>
+When starting a new project, this is the first file you should customize. The i18n routing, middleware, and metadata all derive from these values automatically.
+</Tip>
+
+## Next.js Configuration
+
+`next.config.ts` sets up security headers, image optimization, and plugin composition.
+
+### Key Settings
+
+| Setting | Value | Purpose |
+|---|---|---|
+| `poweredByHeader` | `false` | Removes the `X-Powered-By` header |
+| `compress` | `true` | Enables gzip compression |
+| `reactStrictMode` | `true` | Catches potential issues early |
+| Image formats | `avif`, `webp` | Modern image optimization |
+
+### Plugin Composition
+
+Plugins are composed using function wrapping:
+
+```typescript
+export default withAnalyzer(withNextIntl(nextConfig));
+```
+
+Current plugins:
+- **`next-intl`** — Internationalization routing
+- **`@next/bundle-analyzer`** — Bundle size analysis (enabled with `ANALYZE=true`)
+
+## Tailwind Configuration
+
+The project uses Tailwind CSS v3 with these extensions:
+
+- **`tailwindcss-animate`** — Animation utilities for shadcn/ui
+- **`tailwind-merge`** — Intelligent class merging via the `cn()` utility
+- Custom design tokens defined as CSS custom properties in `globals.css`
+
+## ESLint Configuration
+
+Uses `eslint-config-next` with flat config format (`eslint.config.mjs`). The linter enforces:
+
+- Next.js best practices
+- React hooks rules
+- Import ordering
+
+## Prettier
+
+Runs automatically on staged files via `lint-staged` and Husky pre-commit hooks:
+
+```json
+{
+  "*.{ts,tsx}": ["prettier --write", "eslint --fix"],
+  "*.{js,mjs,cjs}": ["prettier --write"],
+  "*.{json,css,md}": ["prettier --write"]
+}
+```
+
+## TypeScript Configuration
+
+Strict mode is enabled. Key settings:
+
+- **`strict: true`** — Enables all strict type-checking options
+- **Path aliases** — `@/` maps to `src/` for clean imports
+- **`noEmit: true`** — Type checking only, Next.js handles compilation
+
+## Available Scripts
+
+| Command | Description |
+|---|---|
+| `npm run dev` | Start development server with hot reload |
+| `npm run build` | Production build with type checking |
+| `npm run start` | Start production server |
+| `npm run lint` | Lint with ESLint |
+| `npm run format` | Format all files with Prettier |
+| `npm run format:check` | Check formatting without writing |
+| `npm run type-check` | TypeScript type check without emitting |
+| `npm run db:types` | Generate TypeScript types from Supabase schema |
+| `npm run test` | Run unit/integration tests (Vitest) |
+| `npm run test:watch` | Run tests in watch mode |
+| `npm run test:coverage` | Run tests with V8 coverage report |
+| `npm run test:ui` | Open Vitest UI in browser |
+| `npm run test:e2e` | Run Playwright E2E tests |
+| `npm run analyze` | Build with bundle analyzer |

@@ -1,0 +1,76 @@
+---
+title: 'Environment Validation'
+description: 'Zod-validated environment variables with fail-fast startup behavior'
+icon: 'key'
+---
+
+`src/lib/env.ts` validates all environment variables at startup using Zod. If a required variable is missing or malformed, the app throws immediately with a clear error.
+
+## Why This Exists
+
+Accessing `process.env` directly is error-prone:
+- No type safety — everything is `string | undefined`
+- Missing variables only fail at runtime, often in production
+- No validation of formats (URLs, emails, etc.)
+
+The `env` module solves all three problems.
+
+## Usage
+
+```typescript
+// Always import from env.ts — never use process.env directly
+import { env } from '@/lib/env';
+
+const apiKey = env.RESEND_API_KEY;      // string (guaranteed present)
+const siteUrl = env.NEXT_PUBLIC_SITE_URL; // string (validated URL)
+```
+
+## Schema Definition
+
+```typescript
+const envSchema = z.object({
+  // App
+  NEXT_PUBLIC_SITE_URL: z.string().url().default('http://localhost:3000'),
+  NEXT_PUBLIC_SITE_NAME: z.string().default('My App'),
+  NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
+
+  // Resend (email)
+  RESEND_API_KEY: z.string().min(1, 'RESEND_API_KEY is required'),
+  RESEND_FROM_EMAIL: z.string().email().default('no-reply@localhost'),
+  RESEND_ADMIN_EMAIL: z.string().email().default('admin@localhost'),
+
+  // Supabase
+  NEXT_PUBLIC_SUPABASE_URL: z.string().url().optional(),
+  NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(1).optional(),
+  SUPABASE_SERVICE_ROLE_KEY: z.string().min(1).optional(),
+});
+```
+
+## Error Output
+
+When validation fails, the error message is formatted for readability:
+
+```
+Invalid environment variables:
+  ✗ RESEND_API_KEY: RESEND_API_KEY is required
+  ✗ NEXT_PUBLIC_SUPABASE_URL: Expected string, received undefined
+
+See .env.example for required variables.
+```
+
+## Adding New Variables
+
+<Steps>
+  <Step title="Add to the schema">
+    Add the new variable to the `envSchema` object in `src/lib/env.ts` with appropriate Zod validation.
+  </Step>
+  <Step title="Add to .env.example">
+    Document the variable with a placeholder value.
+  </Step>
+  <Step title="Update docs/ENV.md">
+    Add the variable to the environment variables documentation table.
+  </Step>
+  <Step title="Set in .env.local">
+    Add the actual value to your local environment file.
+  </Step>
+</Steps>

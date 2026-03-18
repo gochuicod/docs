@@ -1,0 +1,68 @@
+---
+title: 'CSRF Protection'
+description: 'Origin-based CSRF validation for API route handlers'
+icon: 'shield'
+---
+
+`src/lib/csrf.ts` provides CSRF protection for Next.js App Router API routes, which are not automatically CSRF-protected.
+
+## Strategy
+
+The protection uses a two-layer approach:
+
+1. **Origin/Referer header checking** — rejects requests from unexpected origins
+2. **SameSite=Lax cookies** (Supabase default) — provides baseline protection against cross-site form submissions
+
+## Usage
+
+Call `validateCsrfOrigin(req)` at the top of every state-changing route handler:
+
+```typescript
+import { validateCsrfOrigin } from '@/lib/csrf';
+import { errorResponse } from '@/types/api';
+
+export async function POST(req: Request) {
+  if (!validateCsrfOrigin(req)) {
+    return NextResponse.json(errorResponse('Forbidden'), { status: 403 });
+  }
+
+  // Safe to proceed
+}
+```
+
+## How It Works
+
+```
+Request arrives
+  ├─ Has Origin header?
+  │   ├─ Yes → Compare to NEXT_PUBLIC_SITE_URL origin
+  │   │   ├─ Match → Allow ✓
+  │   │   └─ No match → Reject ✗
+  │   └─ No → Check Referer header
+  │       ├─ Has Referer → Compare origin
+  │       │   ├─ Match → Allow ✓
+  │       │   └─ No match → Reject ✗
+  │       └─ No Referer → Allow ✓ (server-to-server)
+  └─ Development (localhost) → Skip validation ✓
+```
+
+## When to Apply
+
+| HTTP Method | CSRF Check Required |
+|---|---|
+| `GET` | No |
+| `POST` | Yes |
+| `PUT` | Yes |
+| `PATCH` | Yes |
+| `DELETE` | Yes |
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="CSRF validation fails in development">
+    Ensure `NEXT_PUBLIC_SITE_URL` matches the actual origin of your requests, including the port number. For local development, the check is skipped for `localhost` URLs.
+  </Accordion>
+  <Accordion title="CSRF validation fails in production">
+    Verify that `NEXT_PUBLIC_SITE_URL` exactly matches your production domain (including `https://`). The Origin header from the browser must match this value.
+  </Accordion>
+</AccordionGroup>

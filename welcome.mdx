@@ -1,10 +1,34 @@
-This documentation site provides everything you need to understand how **Wisedrive** is built, how we work, and how to contribute safely and effectively. Since we're a small team, we're all expected to be able to work on any part of the codebase. This means that we need to be able to understand the codebase quickly and efficiently. We recommend using an IDE of your choice. Wisedrive will serve as a **base system** for all of our projects and we can use it to learn and improve the base system along the way.
+---
+title: 'Welcome'
+description: 'InfiGroup developer documentation — everything you need to build on the base system'
+---
 
-👉 If you’re here to *start developing*, go to **Quickstart**.  
-👉 If you’re here to *understand the codebase*, start with **Architecture**.
+This documentation covers everything you need to understand how our projects are built, how we work, and how to contribute safely and effectively.
 
-**Purpose of these docs**
-- Onboard new developers quickly
-- Standardize how we write features
-- Explain internal conventions & architecture
-- Provide reference for APIs and components
+The **base system** is our standardized Next.js foundation. Every project at InfiGroup is built on it. These docs describe its architecture, conventions, security practices, and the core libraries that power it.
+
+## Quick Links
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="bolt" href="/quickstart">
+    Get the codebase running locally in under 5 minutes.
+  </Card>
+  <Card title="Architecture" icon="sitemap" href="/architecture/project-structure">
+    Understand how the codebase is organized and why.
+  </Card>
+  <Card title="Core Libraries" icon="cubes" href="/libraries/overview">
+    Explore the shared utilities and services.
+  </Card>
+  <Card title="Contributing" icon="code-pull-request" href="/contributing/getting-started">
+    Learn our workflow before submitting your first PR.
+  </Card>
+</CardGroup>
+
+## What These Docs Cover
+
+- **Architecture** — project structure, naming conventions, and configuration
+- **Security** — OWASP coverage, security headers, CSRF, rate limiting, and sanitization
+- **Core Libraries** — env validation, API response types, Supabase clients, repository pattern, email service, and i18n
+- **Testing** — TDD workflow, Vitest, Testing Library, MSW, and Playwright E2E
+- **Deployment** — Vercel deployment, environment variables, health checks, and runbook
+- **Contributing** — git workflow, commit conventions, and PR checklist

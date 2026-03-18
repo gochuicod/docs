@@ -1,0 +1,75 @@
+---
+title: 'Deployment Guide'
+description: 'How to deploy the base system to production'
+icon: 'rocket'
+---
+
+The base system is optimized for deployment on **Vercel** but can be deployed anywhere that supports Node.js.
+
+## Vercel (Recommended)
+
+<Steps>
+  <Step title="Connect repository">
+    Connect your GitHub repository to Vercel.
+  </Step>
+  <Step title="Set environment variables">
+    Add all required variables in Vercel Dashboard > Settings > Environment Variables. See [Environment Variables](/deployment/environment-variables) for the full list.
+  </Step>
+  <Step title="Deploy">
+    Push to `main` — Vercel auto-deploys. Verify at the preview URL before promoting to production.
+  </Step>
+</Steps>
+
+## Manual Deployment
+
+```bash
+npm ci
+npm run build
+npm run start
+```
+
+Set `NODE_ENV=production` and all required environment variables before running.
+
+## Health Check
+
+```
+GET /api/health
+```
+
+Returns `200 OK` with a JSON body when the server is healthy. Use this as your load balancer or uptime monitor target.
+
+## Monitoring
+
+The base system includes built-in analytics:
+
+| Tool | Purpose | Setup |
+|---|---|---|
+| Vercel Analytics | Page view and web vitals tracking | Enabled via `@vercel/analytics` in root layout |
+| Speed Insights | Performance monitoring | Enabled via `@vercel/speed-insights` in root layout |
+| Health endpoint | Uptime monitoring | Poll `/api/health` from your monitor |
+
+<Tip>
+For production error tracking, add [Sentry](https://sentry.io) or [Datadog](https://datadoghq.com) — the base system currently uses `console.error` for server-side logging.
+</Tip>
+
+## Rollback
+
+**Vercel:** Dashboard > Deployments > select a previous deployment > **Promote to Production**.
+
+**Manual:** Revert the git commit, rebuild, and redeploy.
+
+## API Endpoints
+
+| Method | Path | Description |
+|---|---|---|
+| `GET` | `/api/health` | Health check — returns 200 when the server is up |
+| `POST` | `/api/contact` | Contact form — validates, rate-limits, sends email via Resend |
+
+## Build Optimization
+
+The Next.js configuration includes several production optimizations:
+
+- **Gzip compression** enabled
+- **Image optimization** with AVIF and WebP formats
+- **Bundle analysis** available via `npm run analyze`
+- **Strict React mode** for catching issues early

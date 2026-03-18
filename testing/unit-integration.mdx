@@ -1,0 +1,134 @@
+---
+title: 'Unit & Integration Tests'
+description: 'Writing tests with Vitest, Testing Library, and MSW'
+icon: 'flask-vial'
+---
+
+Unit and integration tests use **Vitest** as the test runner, **Testing Library** for component tests, and **MSW** (Mock Service Worker) for API mocking.
+
+## Test Setup
+
+The global test setup in `src/test/setup.ts` handles:
+
+1. Importing `@testing-library/jest-dom` matchers
+2. Starting the MSW server before all tests
+3. Resetting handlers after each test (prevents test pollution)
+4. Closing the server after all tests
+
+```typescript
+// src/test/setup.ts
+import '@testing-library/jest-dom';
+import { afterAll, afterEach, beforeAll } from 'vitest';
+import { server } from './mocks/server';
+
+beforeAll(() => server.listen({ onUnhandledRequest: 'warn' }));
+afterEach(() => server.resetHandlers());
+afterAll(() => server.close());
+```
+
+## Writing Unit Tests
+
+Test files live in `__tests__/` subdirectories next to the code they test:
+
+```typescript
+// src/lib/__tests__/sanitize.test.ts
+import { describe, it, expect } from 'vitest';
+import { escapeHtml, sanitizeText } from '../sanitize';
+
+describe('escapeHtml', () => {
+  it('escapes HTML special characters', () => {
+    expect(escapeHtml('<script>')).toBe('&lt;script&gt;');
+  });
+
+  it('passes through safe strings unchanged', () => {
+    expect(escapeHtml('Hello world')).toBe('Hello world');
+  });
+});
+
+describe('sanitizeText', () => {
+  it('strips HTML and normalizes whitespace', () => {
+    expect(sanitizeText('  <b>Hello</b>   world  ')).toBe('Hello world');
+  });
+});
+```
+
+## Component Testing
+
+Use `@testing-library/react` with `user-event` for realistic interactions:
+
+```typescript
+import { describe, it, expect } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { ContactForm } from '../ContactForm';
+
+describe('ContactForm', () => {
+  it('shows validation error for invalid email', async () => {
+    const user = userEvent.setup();
+    render(<ContactForm />);
+
+    await user.type(screen.getByLabelText('Email'), 'not-an-email');
+    await user.click(screen.getByRole('button', { name: /submit/i }));
+
+    expect(screen.getByText('Invalid email address')).toBeInTheDocument();
+  });
+});
+```
+
+<Warning>
+Always use `@testing-library/user-event` for user interactions, not `fireEvent`. `user-event` simulates real browser behavior more accurately.
+</Warning>
+
+## Mocking APIs with MSW
+
+API mocks are defined in `src/test/mocks/handlers.ts`:
+
+```typescript
+import { http, HttpResponse } from 'msw';
+
+export const handlers = [
+  http.post('/api/contact', () => {
+    return HttpResponse.json({
+      success: true,
+      data: { id: 'mock-id' },
+      error: null,
+    });
+  }),
+
+  http.get('/api/health', () => {
+    return HttpResponse.json({
+      success: true,
+      data: { status: 'ok' },
+      error: null,
+    });
+  }),
+];
+```
+
+### Overriding Handlers in Tests
+
+```typescript
+import { server } from '@/test/mocks/server';
+import { http, HttpResponse } from 'msw';
+
+it('handles API errors', async () => {
+  server.use(
+    http.post('/api/contact', () => {
+      return HttpResponse.json(
+        { success: false, data: null, error: 'Server error' },
+        { status: 500 }
+      );
+    })
+  );
+
+  // Test error handling behavior
+});
+```
+
+## Best Practices
+
+- **Test behavior, not implementation** — test what the user sees and does, not internal state
+- **One assertion per concept** — each test should verify one logical behavior
+- **Descriptive test names** — use `it('shows validation error for invalid email')` not `it('test 1')`
+- **Isolate tests** — each test should be independent; use `afterEach` cleanup
+- **Mock at boundaries** — mock external APIs with MSW, not internal functions

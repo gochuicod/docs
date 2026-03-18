@@ -1,0 +1,101 @@
+---
+title: 'Email Service'
+description: 'Resend integration with React Email templates'
+icon: 'envelope'
+---
+
+The email service is built on [Resend](https://resend.com) and uses [React Email](https://react.email) for templating. All email logic is in `src/lib/resend/`.
+
+## Architecture
+
+```
+src/lib/resend/
+  client.ts           # Resend singleton (initialized with validated API key)
+  service.ts          # Email service functions
+  templates/          # React Email templates
+    contact-admin.tsx
+    contact-confirmation.tsx
+```
+
+## Resend Client
+
+`client.ts` exports a singleton Resend instance initialized with the validated API key:
+
+```typescript
+import { Resend } from 'resend';
+import { env } from '@/lib/env';
+
+export const resend = new Resend(env.RESEND_API_KEY);
+```
+
+<Info>
+The API key is validated at startup via `env.ts`. If it's missing, the app fails to start with a clear error.
+</Info>
+
+## Email Service
+
+`service.ts` provides typed wrapper functions. The `sendContactEmails` function sends both an admin notification and a user confirmation in parallel:
+
+```typescript
+import { sendContactEmails } from '@/lib/resend/service';
+
+const result = await sendContactEmails({
+  name: 'John Doe',
+  email: 'john@example.com',
+  company: 'Acme',
+  phone: '+1234567890',
+  businessType: 'Other',
+  message: 'Hello!',
+});
+
+if (result.success) {
+  // Email sent — result.id contains the Resend message ID
+} else {
+  // Failed — result.error contains the error message
+}
+```
+
+### How It Works
+
+1. Renders both email templates to HTML in parallel using `@react-email/render`
+2. Sends both emails in parallel using `Promise.allSettled`
+3. Considers the operation successful if the admin email was sent
+4. Logs failures server-side without exposing details to the client
+
+## Templates
+
+Templates use React Email components, which escape values automatically — no manual sanitization needed:
+
+```tsx
+// src/lib/resend/templates/contact-admin.tsx
+import { Html, Head, Body, Text } from '@react-email/components';
+
+interface ContactAdminEmailProps {
+  data: ContactFormData;
+}
+
+export function ContactAdminEmail({ data }: ContactAdminEmailProps) {
+  return (
+    <Html>
+      <Head />
+      <Body>
+        <Text>New contact from {data.name}</Text>
+        <Text>Email: {data.email}</Text>
+        <Text>Message: {data.message}</Text>
+      </Body>
+    </Html>
+  );
+}
+```
+
+<Warning>
+Never build email HTML via string interpolation. Always use React Email templates or `escapeHtml()` from `@/lib/sanitize` for plain HTML strings.
+</Warning>
+
+## Required Environment Variables
+
+| Variable | Description |
+|---|---|
+| `RESEND_API_KEY` | Resend API key (starts with `re_`) |
+| `RESEND_FROM_EMAIL` | Verified sender address |
+| `RESEND_ADMIN_EMAIL` | Admin inbox for contact form submissions |

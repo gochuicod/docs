@@ -1,0 +1,83 @@
+---
+title: 'Repository Pattern'
+description: 'Generic CRUD interface for Supabase tables'
+icon: 'layer-group'
+---
+
+`src/lib/supabase/repository.ts` provides a `BaseRepository<T>` class that encapsulates standard CRUD operations for any Supabase table. Business logic depends on this interface rather than the Supabase client directly.
+
+## Why Use a Repository
+
+- **Consistent interface** — every table has the same `findAll`, `findById`, `create`, `update`, `delete` methods
+- **Type safety** — operations are typed with your database schema
+- **Testability** — easily mock the repository in unit tests
+- **Encapsulation** — storage details stay in one place
+
+## Creating a Repository
+
+Extend `BaseRepository` for each table:
+
+```typescript
+import { BaseRepository } from '@/lib/supabase/repository';
+import type { Database } from '@/types/database';
+
+type Profile = Database['public']['Tables']['profiles']['Row'];
+
+class ProfileRepository extends BaseRepository<Profile> {
+  constructor() {
+    super('profiles'); // table name
+  }
+
+  // Add custom queries
+  async findByEmail(email: string): Promise<Profile | null> {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from(this.table)
+      .select('*')
+      .eq('email', email)
+      .single();
+    if (error) throw error;
+    return data;
+  }
+}
+
+// Export a singleton instance
+export const profileRepository = new ProfileRepository();
+```
+
+## Built-in Methods
+
+| Method | Signature | Description |
+|---|---|---|
+| `findAll()` | `Promise<TRow[]>` | Fetch all rows from the table |
+| `findById(id)` | `Promise<TRow \| null>` | Fetch a single row by ID |
+| `create(payload)` | `Promise<TRow>` | Insert a new row and return it |
+| `update(id, payload)` | `Promise<TRow>` | Update a row by ID and return it |
+| `delete(id)` | `Promise<void>` | Delete a row by ID |
+
+## Usage in Route Handlers
+
+```typescript
+import { profileRepository } from '@/lib/repositories/profile';
+import { successResponse, errorResponse } from '@/types/api';
+
+export async function GET(
+  req: Request,
+  { params }: { params: { id: string } }
+) {
+  try {
+    const profile = await profileRepository.findById(params.id);
+    if (!profile) {
+      return NextResponse.json(errorResponse('Not found'), { status: 404 });
+    }
+    return NextResponse.json(successResponse(profile));
+  } catch (error) {
+    console.error('Failed to fetch profile:', error);
+    return NextResponse.json(errorResponse('Internal error'), { status: 500 });
+  }
+}
+```
+
+<Tip>
+After schema changes, run `npm run db:types` to regenerate the database types. The repository automatically picks up the new types.
+</Tip>
